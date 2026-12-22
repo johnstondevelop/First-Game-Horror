@@ -9,6 +9,7 @@ public class Note : MonoBehaviour
     public GameObject promptText;
     public GameObject notePanel;
     public TMP_Text noteText;
+    public float lookDistance = 3f;
 
     private InputAction InteractAction;
     private bool playerInRange = false;
@@ -41,6 +42,8 @@ public class Note : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        bool lookingAt = playerInRange && IsLookingAtNote();
+
         if (InteractAction.WasPressedThisFrame() && (lookingAt || isReading))
         {
             isReading = !isReading;
@@ -53,10 +56,10 @@ public class Note : MonoBehaviour
         }
         if (playerInRange)
         {
-            promptText.SetActive(true);
+            promptText.SetActive(lookingAt && !isReading);
         }
     }
-    bool IsLooingAtNote()
+    bool IsLookingAtNote()
     {
         Transform cam = Camera.main.transform;
         Ray ray = new Ray(cam.position, cam.forward);
