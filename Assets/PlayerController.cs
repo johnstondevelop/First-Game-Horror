@@ -16,6 +16,7 @@ public class PlayerController : MonoBehaviour
     private InputAction sprintAction;
     private float cameraPitch = 0f;
     private float verticalVelocity = 0f;
+    private float lookDelay = 0.2f;
 
     void Start()
     {
@@ -31,6 +32,12 @@ public class PlayerController : MonoBehaviour
     {
         Vector2 input = moveAction.ReadValue<Vector2>();
         Vector2 lookInput = lookAction.ReadValue<Vector2>();
+
+        if (lookDelay > 0f)
+        {
+            lookDelay -= Time.deltaTime;
+            lookInput = Vector2.zero;
+        }
 
         if (controller.isGrounded && verticalVelocity < 0f){
             verticalVelocity = -2f;
