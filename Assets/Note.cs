@@ -25,7 +25,6 @@ public class Note : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             playerInRange = true;
-            promptText.SetActive(true);
         }
     }
     void OnTriggerExit(Collider other)
@@ -42,21 +41,30 @@ public class Note : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (playerInRange && InteractAction.WasPressedThisFrame())
+        if (InteractAction.WasPressedThisFrame() && (lookingAt || isReading))
         {
             isReading = !isReading;
+            notePanel.SetActive(isReading);
 
-if (isReading)
-{
-    noteText.text = noteContent;
-    notePanel.SetActive(true);
-    promptText.SetActive(false);
-}
-else
-{
-    notePanel.SetActive(false);
-    promptText.SetActive(true);
-}
+            if (isReading)
+            {
+                noteText.text = noteContent;
+            }
         }
+        if (playerInRange)
+        {
+            promptText.SetActive(true);
+        }
+    }
+    bool IsLooingAtNote()
+    {
+        Transform cam = Camera.main.transform;
+        Ray ray = new Ray(cam.position, cam.forward);
+
+        if (Physics.Raycast(ray, out RaycastHit hit, lookDistance, ~0, QueryTriggerInteraction.Ignore))
+        {
+            return hit.collider.gameObject == gameObject;
+        }
+        return false;
     }
 }
