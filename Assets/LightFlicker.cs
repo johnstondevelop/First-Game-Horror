@@ -3,7 +3,7 @@ using UnityEngine;
 public class LightFlicker : MonoBehaviour
 {
     public Light lampLight;
-    public Renderer Fixture;
+    public Renderer fixture;
     public float flickerSpeed = 8f;
     public float threshold = 0.35f;
     public float minTimeBetween = 3f;
@@ -15,6 +15,18 @@ public class LightFlicker : MonoBehaviour
     private float burstTimeLeft = 0f;
     private Material fixtureMaterial;
     private Color glowColor;
+
+
+    void Start()
+    {
+        lampLight = GetComponentInChildren<Light>();
+        fixture = GetComponentInChildren<Renderer>();
+
+        seed = Random.Range(0f, 100f);
+        timeUntilBurst = Random.Range(minTimeBetween, maxTimeBetween);
+        fixtureMaterial = fixture.material;
+        glowColor = fixtureMaterial.GetColor("_EmissionColor");
+    }
 
 
     void Update()
@@ -31,7 +43,7 @@ public class LightFlicker : MonoBehaviour
         else if (burstTimeLeft > 0f)
         {
             burstTimeLeft -= Time.deltaTime;
-            isOn = Mathf.PerlinNoise(0f, seed) > threshold;
+            isOn = Mathf.PerlinNoise(Time.time * flickerSpeed, seed) > threshold;
         }
         lampLight.enabled = isOn;
         fixtureMaterial.SetColor("_EmissionColor", isOn ? glowColor : Color.black);
